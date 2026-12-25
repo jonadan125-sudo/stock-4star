@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>주식 4스타 올인원</title>
-<meta name="description" content="주식 4스타 올인원 — 4스타 계산기와 244종목 자동 스캔 패턴 탐색기 (미국 84 · 코스피 80 · 코스닥 80)">
+<meta name="description" content="주식 4스타 올인원 — 4스타 계산기와 164종목 자동 스캔 패턴 탐색기 (미국 84 · 코스피 80)">
 <meta name="theme-color" content="#e53935">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2005,7 +2005,7 @@ body { overscroll-behavior-y: none; }
         <div class="scan-meta-top">
           <div style="min-width:0;">
             <div class="scan-meta-title" id="scanMetaTitle">자동 스캔 결과 불러오는 중...</div>
-            <div class="scan-meta-sub" id="scanMetaSub">미국 84 · 코스피 80 · 코스닥 80</div>
+            <div class="scan-meta-sub" id="scanMetaSub">미국 84 · 코스피 80</div>
           </div>
           <button type="button" class="btn refresh-btn" id="btnRefresh" aria-label="스캔 결과 새로고침">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
@@ -2039,11 +2039,11 @@ body { overscroll-behavior-y: none; }
         <div class="result-count" id="resultCount"></div>
       </div>
       <div id="scanResults">
-        <div class="loading-line">244종목 자동 스캔 결과를 불러오는 중...</div>
+        <div class="loading-line">164종목 자동 스캔 결과를 불러오는 중...</div>
       </div>
 
       <div class="note-box">
-        <strong>안내</strong> 미국 대표 84종목 + 코스피·코스닥 시가총액 상위 80종목씩(우선주·스팩 제외)을 매주 화~토 오전 7:35(한국시간)에 자동 스캔합니다. 종목을 누르면 차트와 판정 근거, 손절·익절 기준가가 열립니다.
+        <strong>안내</strong> 미국 대표 84종목 + 코스피 시가총액 상위 80종목(우선주·스팩 제외) = 164종목을 매주 화~토 오전 7:35(한국시간)에 자동 스캔합니다. 종목을 누르면 차트와 판정 근거, 손절·익절 기준가가 열립니다.
       </div>
     </div>
   </section>
@@ -2061,7 +2061,7 @@ body { overscroll-behavior-y: none; }
   </div>
 </div>
 
-  <p class="disclaimer">244종목 자동 스캔 기준 · 투자 추천이 아닌 조건 검색·계산 도구입니다. (설정·보유 종목은 기기 내부 저장)</p>
+  <p class="disclaimer">164종목 자동 스캔 기준 · 투자 추천이 아닌 조건 검색·계산 도구입니다. (설정·보유 종목은 기기 내부 저장)</p>
 </div>
 <script>
 
@@ -3024,8 +3024,7 @@ body { overscroll-behavior-y: none; }
   const MARKET_OPTIONS = [
     { id: "ALL", label: "전체" },
     { id: "US", label: "미국" },
-    { id: "KOSPI", label: "코스피" },
-    { id: "KOSDAQ", label: "코스닥" }
+    { id: "KOSPI", label: "코스피" }
   ];
   const GRADE_OPTIONS = [
     { id: "hit", label: "일치+근접" },
@@ -3038,10 +3037,10 @@ body { overscroll-behavior-y: none; }
     { id: "box", label: "박스권" },
     { id: "cup", label: "컵앤핸들" }
   ];
-  const MARKET_NAME = { US: "미국", KOSPI: "코스피", KOSDAQ: "코스닥" };
+  const MARKET_NAME = { US: "미국", KOSPI: "코스피" };
 
   const state = {
-    market: "ALL",      // ALL | US | KOSPI | KOSDAQ
+    market: "ALL",      // ALL | US | KOSPI
     grade: "hit",       // hit(일치+근접) | match | near | all
     pattern: "all",     // all | box | cup
     query: "",
@@ -3161,7 +3160,7 @@ body { overscroll-behavior-y: none; }
         sub.textContent = `인터넷 연결을 확인하고 ‘새로고침’을 눌러 주세요. (${state.loadError})`;
       } else {
         title.textContent = "자동 스캔 결과 불러오는 중...";
-        sub.textContent = "미국 84 · 코스피 80 · 코스닥 80";
+        sub.textContent = "미국 84 · 코스피 80";
       }
       return;
     }
@@ -3169,16 +3168,15 @@ body { overscroll-behavior-y: none; }
     const m = d.markets || {};
     const us = m.US || {};
     const ks = m.KOSPI || {};
-    const kd = m.KOSDAQ || {};
-    const total = Number(us.total || 0) + Number(ks.total || 0) + Number(kd.total || 0);
-    const match = Number(us.match || 0) + Number(ks.match || 0) + Number(kd.match || 0);
-    const near = Number(us.near || 0) + Number(ks.near || 0) + Number(kd.near || 0);
+    const total = Number(us.total || 0) + Number(ks.total || 0);
+    const match = Number(us.match || 0) + Number(ks.match || 0);
+    const near = Number(us.near || 0) + Number(ks.near || 0);
     const asOf = [];
-    const krAsOf = ks.as_of || kd.as_of;
+    const krAsOf = ks.as_of;
     if (krAsOf) asOf.push(`국내 ${fmtDate(krAsOf)}`);
     if (us.as_of) asOf.push(`미국 ${fmtDate(us.as_of)}`);
     title.textContent = `${total}종목 자동 스캔 · 일치 ${match} · 근접 ${near}`;
-    sub.textContent = `미국 ${countText(us)} · 코스피 ${countText(ks)} · 코스닥 ${countText(kd)} · 업데이트 ${fmtUpdated(d.generated_at)}${asOf.length ? " · 기준일 " + asOf.join(" / ") : ""}`;
+    sub.textContent = `미국 ${countText(us)} · 코스피 ${countText(ks)} · 업데이트 ${fmtUpdated(d.generated_at)}${asOf.length ? " · 기준일 " + asOf.join(" / ") : ""}`;
   }
 
   // ---------------------------------------------------------------- results list
@@ -3196,7 +3194,7 @@ body { overscroll-behavior-y: none; }
       countEl.textContent = "";
       box.innerHTML = state.loadError
         ? `<div class="empty-box">스캔 데이터를 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 위의 <strong>새로고침</strong>을 눌러 주세요.<br><span style="font-size:12px;color:var(--faint);">${esc(state.loadError)}</span></div>`
-        : `<div class="loading-line">244종목 자동 스캔 결과를 불러오는 중...</div>`;
+        : `<div class="loading-line">164종목 자동 스캔 결과를 불러오는 중...</div>`;
       return;
     }
 
@@ -3204,7 +3202,7 @@ body { overscroll-behavior-y: none; }
     const list = visibleItems();
 
     if (q) {
-      titleEl.textContent = `‘${q}’ 검색 결과 (전체 244종목)`;
+      titleEl.textContent = `‘${q}’ 검색 결과 (전체 164종목)`;
     } else {
       const mLabel = state.market === "ALL" ? "전체 시장" : MARKET_NAME[state.market];
       const gLabel = state.grade === "hit" ? "일치+근접"
@@ -3216,7 +3214,7 @@ body { overscroll-behavior-y: none; }
 
     if (list.length === 0) {
       box.innerHTML = q
-        ? `<div class="empty-box">‘${esc(q)}’에 해당하는 종목이 244종목 안에 없어요.<br>종목명이나 티커(예: 엔비디아, NVDA, 005380)를 다시 확인해 주세요.</div>`
+        ? `<div class="empty-box">‘${esc(q)}’에 해당하는 종목이 164종목 안에 없어요.<br>종목명이나 티커(예: 엔비디아, NVDA, 005380)를 다시 확인해 주세요.</div>`
         : `<div class="empty-box">조건에 맞는 종목이 없어요.<br>판정을 <strong>전체</strong>로 바꾸거나 다른 시장·패턴을 눌러 보세요.</div>`;
       return;
     }

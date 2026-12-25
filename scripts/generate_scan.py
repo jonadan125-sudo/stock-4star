@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """주식 4스타 올인원 — 매일 자동 스캔 스크립트 (GitHub Actions 무료 실행용)
 
-미국 대표 84종목 + 코스피 시가총액 상위 80종목 + 코스닥 상위 80종목 = 244종목의
+미국 대표 84종목 + 코스피 시가총액 상위 80종목 = 164종목의
 일봉을 Naver Finance / Yahoo Finance 에서 받아 patterns.analyze_stock() 으로
 '박스권 돌파(거래량 4배+) · 컵 앤 핸들' 패턴을 판정하고,
 프런트엔드가 한 번에 읽는 작은 JSON(data/latest-scan.json)을 만든다.
@@ -365,7 +365,7 @@ def sort_key(it):
 
 def build_market_meta(universe, items):
     out = {}
-    for m in ("US", "KOSPI", "KOSDAQ"):
+    for m in ("US", "KOSPI"):
         uni = [s for s in universe if s["market"] == m]
         its = [it for it in items if it["market"] == m]
         as_of = None
@@ -403,7 +403,7 @@ def main(argv=None):
         {"code": code, "name": name, "market": "US", "nation": "USA"}
         for code, name in US_UNIVERSE[:args.us_limit]
     ]
-    for market in ("KOSPI", "KOSDAQ"):
+    for market in ("KOSPI",):
         try:
             univ = get_kr_universe(market, limit=args.kr_limit)
         except Exception as e:  # noqa: BLE001
@@ -413,11 +413,10 @@ def main(argv=None):
             print("[error] %s 종목 목록이 비어 있습니다." % market, file=sys.stderr)
             return 2
         universe.extend(univ)
-    print("[1/3] 종목 목록: 총 %d종목 (US %d · KOSPI %d · KOSDAQ %d)" % (
+    print("[1/3] 종목 목록: 총 %d종목 (US %d · KOSPI %d)" % (
         len(universe),
         sum(1 for s in universe if s["market"] == "US"),
         sum(1 for s in universe if s["market"] == "KOSPI"),
-        sum(1 for s in universe if s["market"] == "KOSDAQ"),
     ))
 
     # 2) 스캔 (안전한 스레드 최대 4개) -------------------------------------
@@ -474,7 +473,7 @@ def main(argv=None):
 
     print("[3/3] 저장 완료: %s (%.2f MB · gzip %.0f KB · %.1fs)" % (
         out_path, raw_size / 1024 / 1024, gz_size / 1024, time.time() - t0))
-    for m in ("US", "KOSPI", "KOSDAQ"):
+    for m in ("US", "KOSPI"):
         mm = doc["markets"][m]
         print("      %-6s total %d · scanned %d · failed %d · match %d · near %d · as_of %s" % (
             m, mm["total"], mm["scanned"], mm["failed"], mm["match"], mm["near"], mm["as_of"]))

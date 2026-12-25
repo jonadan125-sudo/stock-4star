@@ -1,10 +1,10 @@
 /* 주식 4스타 올인원 — service worker
- * - 캐시 이름 stock-4star-v2 (예전 계산기 단독 버전의 stock-4star-v1 캐시는 activate 때 자동 삭제)
+ * - 캐시 이름 stock-4star-v4 (예전 버전의 캐시는 activate 때 자동 삭제)
  * - ./data/latest-scan.json : network-first (온라인이면 항상 최신 스캔, 오프라인이면 캐시)
  * - HTML 문서               : network-first (업데이트 즉시 반영, 오프라인이면 캐시된 index.html)
  * - 아이콘 등 정적 자산     : stale-while-revalidate (캐시 먼저 + 뒤에서 갱신)
  */
-const CACHE_NAME = "stock-4star-v3";
+const CACHE_NAME = "stock-4star-v4";
 const CACHE_PREFIX = "stock-4star-";
 const SCAN_URL = "./data/latest-scan.json";
 const CORE_ASSETS = [
