@@ -4,7 +4,7 @@
  * - HTML 문서               : network-first (업데이트 즉시 반영, 오프라인이면 캐시된 index.html)
  * - 아이콘 등 정적 자산     : stale-while-revalidate (캐시 먼저 + 뒤에서 갱신)
  */
-const CACHE_NAME = "stock-4star-v2";
+const CACHE_NAME = "stock-4star-v3";
 const CACHE_PREFIX = "stock-4star-";
 const SCAN_URL = "./data/latest-scan.json";
 const CORE_ASSETS = [
