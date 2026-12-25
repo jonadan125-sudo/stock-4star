@@ -1,0 +1,45 @@
+name: 주식 4스타 올인원 — 매일 자동 스캔
+
+# 매주 화~토 07:35 KST (UTC 월~금 22:35) 에 244종목을 스캔해 data/latest-scan.json 갱신
+"on":
+  schedule:
+    - cron: '35 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-4star-daily-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 의존성 설치
+        run: pip install requests numpy
+
+      - name: 244종목 스캔 → data/latest-scan.json
+        run: python scripts/generate_scan.py --out data/latest-scan.json
+
+      - name: 변경이 있을 때만 커밋·푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "4189826+github-actions[bot]@users.noreply.github.com"
+          git add data/latest-scan.json
+          if git diff --cached --quiet; then
+            echo "data/latest-scan.json 변경 없음 — 커밋하지 않습니다."
+          else
+            git commit -m "chore: 주식 4스타 올인원 자동 스캔 갱신 [skip ci]"
+            git push
+          fi
